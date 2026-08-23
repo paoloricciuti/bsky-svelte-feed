@@ -228,7 +228,7 @@ export function init() {
 			})();
 		}
 	})().catch((error) => {
-		if (error.name === 'LexValidationError') return;
+		if (error.name === 'LexValidationError' || error.name === 'RecordValidationError') return;
 		if (!abort_controller.signal.aborted) {
 			console.error('jetstream stream exited unexpectedly', error);
 			throw error;
