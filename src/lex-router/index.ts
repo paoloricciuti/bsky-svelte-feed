@@ -23,6 +23,7 @@ const TOP_POST_FREQUENCY = 0.99;
 
 router
 	.add(app.bsky.feed.describeFeedGenerator, async () => {
+		console.log('app.bsky.feed.describeFeedGenerator');
 		const feed_info = await get_feed_info();
 		return Response.json({
 			did: `did:web:${feed_info.url.host}`,
@@ -30,6 +31,7 @@ router
 		});
 	})
 	.add(app.bsky.feed.getFeedSkeleton, async ({ params }) => {
+		console.log('app.bsky.feed.getFeedSkeleton');
 		let time_str;
 		if (params.cursor) {
 			time_str = new Date(parseInt(params.cursor, 10)).toISOString();
@@ -106,6 +108,7 @@ router
 			}
 		},
 		async handler({ input, credentials: { did: requester_did } }) {
+			console.log('com.atproto.moderation.createReport');
 			const subject =
 				'uri' in input.body.subject && 'cid' in input.body.subject ? input.body.subject : undefined;
 			if (!subject) {
