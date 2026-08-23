@@ -1,7 +1,7 @@
 import { sqliteTable, integer, text } from 'drizzle-orm/sqlite-core';
 
 export const post = sqliteTable('posts', {
-	uri: text(),
+	uri: text().primaryKey(),
 	cid: text(),
 	indexedAt: text(),
 	text: text(),
