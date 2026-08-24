@@ -120,10 +120,7 @@ export function init() {
 			collections: [app.bsky.feed.post],
 			kinds: ['commit'],
 			signal: abort_controller.signal,
-			liveTransport: live_transport,
-			onError: (error) => {
-				if (!abort_controller.signal.aborted) console.error('jetstream event decode error', error);
-			}
+			liveTransport: live_transport
 		})) {
 			if (!has_received_first_event) {
 				has_received_first_event = true;
