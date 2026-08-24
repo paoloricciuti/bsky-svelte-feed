@@ -202,6 +202,13 @@ export function init() {
 					let discord_id: string | undefined = undefined;
 
 					const uri = `at://${data.did}/app.bsky.feed.post/${create.rkey}`;
+					const [existing_post] = await db
+						.select({ uri: post.uri })
+						.from(post)
+						.where(eq(post.uri, uri))
+						.execute();
+
+					if (existing_post) return;
 
 					if (include) {
 						const res = await post_to_discord(uri);
