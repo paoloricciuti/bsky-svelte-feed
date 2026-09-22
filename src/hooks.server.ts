@@ -181,8 +181,8 @@ export function init() {
 						!known_svelte_words.some((word) => text.includes(word))
 					) {
 						// if we don't have any known svelte word in the post we can check with
-						// claude 💰💰💰
-						console.log('using claude to determine');
+						// Jev 💰💰💰
+						console.log('using Jev to determine');
 						let thread_context: string[] = [];
 						if (create.record.reply) {
 							try {

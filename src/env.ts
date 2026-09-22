@@ -17,5 +17,9 @@ export const variables = defineEnvVars({
 	APPROVE_PASSWORD: {
 		description: 'The password for approving posts.',
 		static: true
+	},
+	TYPESAFE_API_KEY: {
+		description: 'The API key for the Typesafe provider.',
+		static: true
 	}
 });
