@@ -14,6 +14,14 @@ export const variables = defineEnvVars({
 		static: true,
 		schema: building ? v.optional(v.string()) : v.string()
 	},
+	TELEGRAM_BOT_TOKEN: {
+		description: 'Optional existing Telegram bot token for Jetstream alerts.',
+		schema: v.optional(v.string())
+	},
+	TELEGRAM_CHAT_ID: {
+		description: 'Telegram chat ID to receive Jetstream alerts.',
+		schema: v.optional(v.string())
+	},
 	APPROVE_PASSWORD: {
 		description: 'The password for approving posts.',
 		static: true

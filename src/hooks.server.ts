@@ -1,6 +1,11 @@
 import { db } from '#lib/server/db/index.js';
 import { post } from '#lib/server/db/schema.js';
-import { PUBLISHER_DID } from '$app/env/private';
+import {
+	PUBLISHER_DID,
+	FEED_HOSTNAME,
+	TELEGRAM_BOT_TOKEN,
+	TELEGRAM_CHAT_ID
+} from '$app/env/private';
 import { Jetstream, websocketTransport } from '@bsky/jetstream';
 import { eq } from 'drizzle-orm';
 import { lookup } from 'node:dns/promises';
@@ -16,6 +21,8 @@ import {
 import { delete_from_discord, post_to_discord } from '#lib/discord.js';
 import { check } from '#lib/claude.js';
 import { get_thread } from '#lib/get-thread.js';
+import { create_jetstream_alerts } from '#lib/server/jetstream-alerts.js';
+import { send_telegram_message } from '#lib/server/telegram.js';
 
 const JETSTREAM_ENDPOINT = 'https://jetstream.us-west.bsky.network';
 
@@ -74,6 +81,23 @@ export function init() {
 
 	const jetstream = new Jetstream(JETSTREAM_ENDPOINT);
 	const abort_controller = new AbortController();
+	const bot_token = TELEGRAM_BOT_TOKEN;
+	const chat_id = TELEGRAM_CHAT_ID;
+	const jetstream_alerts = create_jetstream_alerts({
+		endpoint: JETSTREAM_ENDPOINT,
+		label: FEED_HOSTNAME || 'Svelte feed',
+		signal: abort_controller.signal,
+		notify:
+			bot_token && chat_id
+				? (text) =>
+						send_telegram_message({
+							bot_token,
+							chat_id,
+							text,
+							signal: abort_controller.signal
+						})
+				: undefined
+	});
 	process.once('sveltekit:shutdown', (shutdown_reason) => {
 		console.info('jetstream shutting down', { endpoint: JETSTREAM_ENDPOINT, shutdown_reason });
 		abort_controller.abort(shutdown_reason);
@@ -85,6 +109,7 @@ export function init() {
 		onConnect: () => {
 			if (!abort_controller.signal.aborted) {
 				console.info('jetstream connected', { endpoint: JETSTREAM_ENDPOINT });
+				void jetstream_alerts.connected();
 			}
 		},
 		onDisconnect: () => {
@@ -99,6 +124,7 @@ export function init() {
 					attempt_number: attempt + 1,
 					error
 				});
+				void jetstream_alerts.failed(attempt + 1);
 			}
 		},
 		onError: (error) => {
