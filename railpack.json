@@ -1,0 +1,6 @@
+{
+	"$schema": "https://schema.railpack.com",
+	"deploy": {
+		"startCommand": "pnpm gen && pnpm db:migrate && node build"
+	}
+}
